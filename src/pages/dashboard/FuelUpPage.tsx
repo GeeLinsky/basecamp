@@ -8,6 +8,7 @@ import { z } from "zod"
 import { useAuth } from "@/context/AuthContext"
 import { Calendar } from "@/components/ui/calendar"
 import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -198,7 +199,7 @@ function FoodItemContent({ item, count = 1 }: { item: FoodEntry | FoodFavorite; 
     <div className="space-y-2">
       <p className="font-medium text-sm break-words">
         {item.label}
-        {count > 1 && <span className="ml-1.5 text-muted-foreground font-normal">×{count}</span>}
+        {count > 1 && <Badge className="ml-1.5 align-middle">×{count}</Badge>}
       </p>
       <MacroSummary fat_g={item.fat_g} carbs_g={item.carbs_g} protein_g={item.protein_g} />
       {item.description && <ItemDescription text={item.description} />}
