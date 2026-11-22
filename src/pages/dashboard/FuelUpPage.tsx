@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
@@ -43,6 +44,7 @@ import {
   Info,
   Scale,
   BarChart3,
+  Search,
 } from "lucide-react"
 import {
   DndContext,
@@ -266,6 +268,7 @@ export default function FuelUpPage() {
 
   const [addOpen, setAddOpen] = useState(false)
   const [favoritesOpen, setFavoritesOpen] = useState(false)
+  const [favoritesQuery, setFavoritesQuery] = useState("")
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [editingFavorite, setEditingFavorite] = useState<FoodFavorite | null>(null)
   const [editingEntry, setEditingEntry] = useState<FoodEntry | null>(null)
@@ -295,6 +298,12 @@ export default function FuelUpPage() {
   const createFavorite = useCreateFavorite(userId ?? "")
 
   const entryGroups = useMemo(() => groupFoodEntries(entries), [entries])
+
+  const filteredFavorites = useMemo(() => {
+    const query = favoritesQuery.trim().toLowerCase()
+    if (!query) return favorites
+    return favorites.filter(f => f.label.toLowerCase().includes(query))
+  }, [favorites, favoritesQuery])
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -574,9 +583,27 @@ export default function FuelUpPage() {
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-1.5 pt-2">
             {favorites.length > 0 && (
+              <InputGroup>
+                <InputGroupAddon>
+                  <Search />
+                </InputGroupAddon>
+                <InputGroupInput
+                  type="search"
+                  value={favoritesQuery}
+                  onChange={e => setFavoritesQuery(e.target.value)}
+                  placeholder="Search favorites"
+                  aria-label="Search favorites"
+                  autoComplete="off"
+                />
+              </InputGroup>
+            )}
+            {favorites.length > 0 && filteredFavorites.length === 0 && (
+              <p className="text-center text-sm text-muted-foreground py-4">No favorites match "{favoritesQuery}"</p>
+            )}
+            {filteredFavorites.length > 0 && (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleFavoriteDragEnd}>
-                <SortableContext items={favorites.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                  {favorites.map(favorite => (
+                <SortableContext items={filteredFavorites.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                  {filteredFavorites.map(favorite => (
                     <SortableFavorite
                       key={favorite.id}
                       favorite={favorite}
