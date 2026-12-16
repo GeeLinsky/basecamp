@@ -4,6 +4,8 @@ import { toast } from "sonner"
 
 const supabase = createClient()
 
+export const ALCOHOL_CAL_PER_G = 7
+
 export interface FoodEntry {
   id: string
   user_id: string
@@ -11,6 +13,7 @@ export interface FoodEntry {
   fat_g: number
   protein_g: number
   carbs_g: number
+  alcohol_g: number
   description: string | null
   entry_date: string
   sort_order: number
@@ -22,6 +25,7 @@ export interface FoodFavorite {
   fat_g: number
   protein_g: number
   carbs_g: number
+  alcohol_g: number
   description: string | null
   sort_order: number
 }
@@ -32,6 +36,7 @@ interface FoodMutationPayload {
   fat_g: number
   protein_g: number
   carbs_g: number
+  alcohol_g: number
 }
 
 const entryKeys = {
@@ -91,6 +96,7 @@ export function useAddEntry(userId: string, dateStr: string) {
           fat_g: values.fat_g,
           protein_g: values.protein_g,
           carbs_g: values.carbs_g,
+          alcohol_g: values.alcohol_g,
           entry_date: dateStr,
           sort_order: values.sort_order ?? 0,
         })
@@ -181,6 +187,7 @@ export function useApplyFavorite(userId: string, dateStr: string) {
           fat_g: favorite.fat_g,
           protein_g: favorite.protein_g,
           carbs_g: favorite.carbs_g,
+          alcohol_g: favorite.alcohol_g,
           entry_date: dateStr,
           sort_order: nextOrder,
         })
@@ -209,6 +216,7 @@ export function useSaveAsFavorite(userId: string) {
         fat_g: entry.fat_g,
         protein_g: entry.protein_g,
         carbs_g: entry.carbs_g,
+        alcohol_g: entry.alcohol_g,
         sort_order: nextOrder,
       })
       if (error) throw error
@@ -233,6 +241,7 @@ export function useCreateFavorite(userId: string) {
         fat_g: values.fat_g,
         protein_g: values.protein_g,
         carbs_g: values.carbs_g,
+        alcohol_g: values.alcohol_g,
         sort_order: values.sort_order,
       })
       if (error) throw error

@@ -12,7 +12,11 @@ const options: { value: ColorMode; label: string; icon: typeof Sun }[] = [
   { value: "system", label: "System", icon: Monitor },
 ]
 
-const ColorToggle = (props: ComponentProps<typeof Button>) => {
+type ColorToggleProps = ComponentProps<typeof Button> & {
+  tooltipSide?: ComponentProps<typeof TooltipContent>["side"]
+}
+
+const ColorToggle = ({ tooltipSide, ...props }: ColorToggleProps) => {
   const { colorMode, setColorMode } = useConfigContext()
   const [dropdownOpen, setDropdownOpen] = useState(false)
 
@@ -30,7 +34,7 @@ const ColorToggle = (props: ComponentProps<typeof Button>) => {
             </DropdownMenuTrigger>
           </TooltipTrigger>
           {!dropdownOpen && (
-            <TooltipContent>
+            <TooltipContent side={tooltipSide}>
               <p>Change Appearance</p>
             </TooltipContent>
           )}

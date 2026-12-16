@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
@@ -45,6 +45,7 @@ import {
   Scale,
   BarChart3,
   Search,
+  X,
 } from "lucide-react"
 import {
   DndContext,
@@ -76,6 +77,7 @@ import {
   useReorderFavorites,
   useUpdateFavorite,
   useCreateFavorite,
+  ALCOHOL_CAL_PER_G,
   type FoodEntry,
   type FoodFavorite,
 } from "@/hooks/use-fuelup"
@@ -90,6 +92,7 @@ const foodFormSchema = z.object({
   fat_g: z.number({ error: "Required" }).min(0, "Must be 0 or more"),
   carbs_g: z.number({ error: "Required" }).min(0, "Must be 0 or more"),
   protein_g: z.number({ error: "Required" }).min(0, "Must be 0 or more"),
+  alcohol_g: z.number().min(0, "Must be 0 or more").optional(),
 })
 
 type FoodFormValues = z.infer<typeof foodFormSchema>
@@ -98,6 +101,7 @@ interface MacroFields {
   fat_g: number
   carbs_g: number
   protein_g: number
+  alcohol_g?: number
 }
 
 function toFormValues(item: FoodEntry | FoodFavorite): FoodFormValues {
@@ -107,6 +111,7 @@ function toFormValues(item: FoodEntry | FoodFavorite): FoodFormValues {
     fat_g: Number(item.fat_g),
     carbs_g: Number(item.carbs_g),
     protein_g: Number(item.protein_g),
+    alcohol_g: Number(item.alcohol_g) || undefined,
   }
 }
 
@@ -135,8 +140,8 @@ function Linkify({ text }: { text: string }) {
   )
 }
 
-function calcCalories(fat: number, protein: number, carbs: number) {
-  return fat * 9 + protein * 4 + carbs * 4
+function calcCalories(fat: number, protein: number, carbs: number, alcohol = 0) {
+  return fat * 9 + protein * 4 + carbs * 4 + alcohol * ALCOHOL_CAL_PER_G
 }
 
 function formatDate(date: Date) {
@@ -163,6 +168,7 @@ function entryMatchKey(entry: FoodEntry): string {
     Number(entry.fat_g),
     Number(entry.carbs_g),
     Number(entry.protein_g),
+    Number(entry.alcohol_g),
     (entry.description ?? "").trim().toLowerCase(),
   ].join("\0")
 }
@@ -203,25 +209,28 @@ function FoodItemContent({ item, count = 1 }: { item: FoodEntry | FoodFavorite; 
         {item.label}
         {count > 1 && <Badge className="ml-1.5 align-middle">×{count}</Badge>}
       </p>
-      <MacroSummary fat_g={item.fat_g} carbs_g={item.carbs_g} protein_g={item.protein_g} />
+      <MacroSummary fat_g={item.fat_g} carbs_g={item.carbs_g} protein_g={item.protein_g} alcohol_g={item.alcohol_g} />
       {item.description && <ItemDescription text={item.description} />}
     </div>
   )
 }
 
-function MacroSummary({ fat_g, carbs_g, protein_g }: MacroFields) {
+function MacroSummary({ fat_g, carbs_g, protein_g, alcohol_g }: MacroFields) {
   const fat = Number(fat_g)
   const carbs = Number(carbs_g)
   const protein = Number(protein_g)
-  const totalCal = calcCalories(fat, protein, carbs)
+  const alcohol = Number(alcohol_g ?? 0)
+  const totalCal = calcCalories(fat, protein, carbs, alcohol)
   const fatCal = fat * 9
   const carbsCal = carbs * 4
   const proteinCal = protein * 4
+  const alcoholCal = alcohol * ALCOHOL_CAL_PER_G
 
   return (
     <div className="text-xs text-muted-foreground space-y-1">
       <p>
-        {fat}f · {carbs}c · {protein}p<span className="ml-2 font-medium">{Math.round(totalCal)} cal</span>
+        {fat}f · {carbs}c · {protein}p{alcohol > 0 && ` · ${alcohol}a`}
+        <span className="ml-2 font-medium">{Math.round(totalCal)} cal</span>
       </p>
       {totalCal > 0 && (
         <Popover>
@@ -245,6 +254,12 @@ function MacroSummary({ fat_g, carbs_g, protein_g }: MacroFields) {
                 <span className="font-medium">{Math.round((proteinCal / totalCal) * 100)}%</span> protein (
                 {Math.round(proteinCal)} cal)
               </p>
+              {alcohol > 0 && (
+                <p>
+                  <span className="font-medium">{Math.round((alcoholCal / totalCal) * 100)}%</span> alcohol (
+                  {Math.round(alcoholCal)} cal)
+                </p>
+              )}
             </div>
           </PopoverContent>
         </Popover>
@@ -340,10 +355,11 @@ export default function FuelUpPage() {
       fat: acc.fat + Number(e.fat_g),
       protein: acc.protein + Number(e.protein_g),
       carbs: acc.carbs + Number(e.carbs_g),
+      alcohol: acc.alcohol + Number(e.alcohol_g),
     }),
-    { fat: 0, protein: 0, carbs: 0 },
+    { fat: 0, protein: 0, carbs: 0, alcohol: 0 },
   )
-  const totalCalories = calcCalories(totals.fat, totals.protein, totals.carbs)
+  const totalCalories = calcCalories(totals.fat, totals.protein, totals.carbs, totals.alcohol)
 
   const fatTarget = weight
     ? {
@@ -513,7 +529,7 @@ export default function FuelUpPage() {
           </p>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className={`grid grid-cols-1 gap-3 ${totals.alcohol > 0 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
           <MacroCard
             label="Fat"
             value={Math.round(totals.fat)}
@@ -563,6 +579,15 @@ export default function FuelUpPage() {
             range={proteinTarget}
             weightLbs={weight?.weight_lbs}
           />
+          {totals.alcohol > 0 && (
+            <MacroCard
+              label="Alcohol"
+              value={Math.round(totals.alcohol)}
+              unit="g"
+              pct={Math.round(((totals.alcohol * ALCOHOL_CAL_PER_G) / totalCalories) * 100)}
+              cal={Math.round(totals.alcohol * ALCOHOL_CAL_PER_G)}
+            />
+          )}
         </div>
 
         {!weight && isToday && (
@@ -594,7 +619,23 @@ export default function FuelUpPage() {
                   placeholder="Search favorites"
                   aria-label="Search favorites"
                   autoComplete="off"
+                  className="[&::-webkit-search-cancel-button]:hidden"
                 />
+                {favoritesQuery && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-xs"
+                      aria-label="Clear search"
+                      className="cursor-pointer"
+                      onClick={e => {
+                        setFavoritesQuery("")
+                        e.currentTarget.closest('[data-slot="input-group"]')?.querySelector("input")?.focus()
+                      }}
+                    >
+                      <X />
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
               </InputGroup>
             )}
             {favorites.length > 0 && filteredFavorites.length === 0 && (
@@ -694,6 +735,7 @@ export default function FuelUpPage() {
                           fat_g: Number(representative.fat_g),
                           carbs_g: Number(representative.carbs_g),
                           protein_g: Number(representative.protein_g),
+                          alcohol_g: Number(representative.alcohol_g),
                           sort_order: nextOrder,
                         })
                       }}
@@ -1094,6 +1136,7 @@ function FoodForm({
     fat_g: number
     protein_g: number
     carbs_g: number
+    alcohol_g: number
   }) => void
   submitLabel: string
   isPending?: boolean
@@ -1112,14 +1155,16 @@ function FoodForm({
     },
   })
 
-  const [fat, carbs, protein] = watch(["fat_g", "carbs_g", "protein_g"])
+  const [fat, carbs, protein, alcohol] = watch(["fat_g", "carbs_g", "protein_g", "alcohol_g"])
   const f = fat || 0
   const c = carbs || 0
   const p = protein || 0
+  const a = alcohol || 0
   const fatCal = f * 9
   const carbsCal = c * 4
   const proteinCal = p * 4
-  const previewCal = fatCal + carbsCal + proteinCal
+  const alcoholCal = a * ALCOHOL_CAL_PER_G
+  const previewCal = fatCal + carbsCal + proteinCal + alcoholCal
 
   const handleFormSubmit = (values: FoodFormValues) => {
     onSubmit({
@@ -1128,6 +1173,7 @@ function FoodForm({
       fat_g: values.fat_g,
       protein_g: values.protein_g,
       carbs_g: values.carbs_g,
+      alcohol_g: values.alcohol_g ?? 0,
     })
   }
 
@@ -1192,6 +1238,24 @@ function FoodForm({
             {Math.round(proteinCal)} cal{previewCal > 0 && ` · ${Math.round((proteinCal / previewCal) * 100)}%`}
           </p>
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="food-alcohol">
+          Alcohol (g) <span className="text-muted-foreground font-normal">(optional)</span>
+        </Label>
+        <Input
+          id="food-alcohol"
+          type="number"
+          min="0"
+          step="0.1"
+          aria-invalid={!!errors.alcohol_g}
+          {...register("alcohol_g", { setValueAs: v => (v === "" || v == null ? 0 : Number(v)) })}
+        />
+        {errors.alcohol_g && <p className="text-xs text-destructive">{errors.alcohol_g.message}</p>}
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {Math.round(alcoholCal)} cal{previewCal > 0 && ` · ${Math.round((alcoholCal / previewCal) * 100)}%`}
+        </p>
       </div>
 
       {previewCal > 0 && (

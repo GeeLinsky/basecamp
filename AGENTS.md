@@ -38,7 +38,7 @@ Personal website and dashboard for Garrett Polinsky (geelinsky.com).
 - Avatar path is stored in `profiles.avatar_path`, served via signed URLs (private bucket)
 - Use `createClient()` from `@/lib/supabase/client` for all Supabase queries
 - Use `sonner` for all toast notifications
-- Macro display order: fat, carbs, protein
+- Macro display order: fat, carbs, protein, alcohol (alcohol is stored in grams at 7 cal/g and only shown when above zero)
 - All interactive UI elements should have `cursor-pointer`
 - Dates should use local time formatting, never `toISOString()` for date strings
 - Every page component must include a `<Helmet>` with both `<title>` and `<meta name="description">`

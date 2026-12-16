@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { createClient } from "@/lib/supabase/client"
+import { ALCOHOL_CAL_PER_G } from "@/hooks/use-fuelup"
 
 const supabase = createClient()
 
@@ -8,6 +9,7 @@ export interface DailySummary {
   fat_g: number
   carbs_g: number
   protein_g: number
+  alcohol_g: number
   calories: number
   entry_count: number
 }
@@ -72,16 +74,21 @@ export function useDailySummaries(userId: string | undefined, range: StatsRange)
   return useQuery({
     queryKey: ["fuelup-daily-summaries", userId, range, startDate],
     queryFn: async () => {
-      const data = await fetchAllRows<{ entry_date: string; fat_g: number; carbs_g: number; protein_g: number }>(
-        (from, to) =>
-          supabase
-            .from("food_entries")
-            .select("entry_date, fat_g, carbs_g, protein_g")
-            .eq("user_id", userId!)
-            .gte("entry_date", startDate)
-            .order("entry_date", { ascending: true })
-            .order("id", { ascending: true })
-            .range(from, to),
+      const data = await fetchAllRows<{
+        entry_date: string
+        fat_g: number
+        carbs_g: number
+        protein_g: number
+        alcohol_g: number
+      }>((from, to) =>
+        supabase
+          .from("food_entries")
+          .select("entry_date, fat_g, carbs_g, protein_g, alcohol_g")
+          .eq("user_id", userId!)
+          .gte("entry_date", startDate)
+          .order("entry_date", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
       )
 
       const byDate = new Map<string, DailySummary>()
@@ -96,6 +103,7 @@ export function useDailySummaries(userId: string | undefined, range: StatsRange)
           fat_g: 0,
           carbs_g: 0,
           protein_g: 0,
+          alcohol_g: 0,
           calories: 0,
           entry_count: 0,
         })
@@ -106,12 +114,14 @@ export function useDailySummaries(userId: string | undefined, range: StatsRange)
         const fat = Number(row.fat_g)
         const carbs = Number(row.carbs_g)
         const protein = Number(row.protein_g)
-        const cal = fat * 9 + carbs * 4 + protein * 4
+        const alcohol = Number(row.alcohol_g)
+        const cal = fat * 9 + carbs * 4 + protein * 4 + alcohol * ALCOHOL_CAL_PER_G
 
         if (existing) {
           existing.fat_g += fat
           existing.carbs_g += carbs
           existing.protein_g += protein
+          existing.alcohol_g += alcohol
           existing.calories += cal
           existing.entry_count += 1
         }
@@ -189,21 +199,30 @@ export function useTopFoods(userId: string | undefined, range: StatsRange) {
   return useQuery({
     queryKey: ["fuelup-top-foods", userId, range, startDate],
     queryFn: async () => {
-      const data = await fetchAllRows<{ label: string; fat_g: number; carbs_g: number; protein_g: number }>(
-        (from, to) =>
-          supabase
-            .from("food_entries")
-            .select("label, fat_g, carbs_g, protein_g")
-            .eq("user_id", userId!)
-            .gte("entry_date", startDate)
-            .order("id", { ascending: true })
-            .range(from, to),
+      const data = await fetchAllRows<{
+        label: string
+        fat_g: number
+        carbs_g: number
+        protein_g: number
+        alcohol_g: number
+      }>((from, to) =>
+        supabase
+          .from("food_entries")
+          .select("label, fat_g, carbs_g, protein_g, alcohol_g")
+          .eq("user_id", userId!)
+          .gte("entry_date", startDate)
+          .order("id", { ascending: true })
+          .range(from, to),
       )
 
       const grouped = new Map<string, { count: number; totalCal: number }>()
       for (const row of data) {
         const key = row.label.trim().toLowerCase()
-        const cal = Number(row.fat_g) * 9 + Number(row.carbs_g) * 4 + Number(row.protein_g) * 4
+        const cal =
+          Number(row.fat_g) * 9 +
+          Number(row.carbs_g) * 4 +
+          Number(row.protein_g) * 4 +
+          Number(row.alcohol_g) * ALCOHOL_CAL_PER_G
         const existing = grouped.get(key) ?? { count: 0, totalCal: 0 }
         existing.count += 1
         existing.totalCal += cal

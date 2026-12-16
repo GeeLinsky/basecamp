@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Loader2, ArrowLeft, TrendingUp, TrendingDown, Minus } from "lucide-react"
+import { ALCOHOL_CAL_PER_G } from "@/hooks/use-fuelup"
 import {
   formatLocalDate,
   useDailySummaries,
@@ -72,6 +73,7 @@ const macroConfig = {
   fat_cal: { label: "Fats", color: "hsl(35, 90%, 55%)" },
   carbs_cal: { label: "Carbs", color: "hsl(210, 80%, 55%)" },
   protein_cal: { label: "Protein", color: "hsl(145, 60%, 45%)" },
+  alcohol_cal: { label: "Alcohol", color: "hsl(280, 55%, 60%)" },
 } satisfies ChartConfig
 
 const weightConfig = {
@@ -103,33 +105,36 @@ export default function FuelUpStatsPage() {
 
   const stats = useMemo(() => {
     if (daysWithData.length === 0) {
-      return { avgCal: 0, avgFat: 0, avgCarbs: 0, avgProtein: 0 }
+      return { avgCal: 0, avgFat: 0, avgCarbs: 0, avgProtein: 0, avgAlcohol: 0 }
     }
     const totalCal = daysWithData.reduce((s, d) => s + d.calories, 0)
     const totalFat = daysWithData.reduce((s, d) => s + d.fat_g, 0)
     const totalCarbs = daysWithData.reduce((s, d) => s + d.carbs_g, 0)
     const totalProtein = daysWithData.reduce((s, d) => s + d.protein_g, 0)
+    const totalAlcohol = daysWithData.reduce((s, d) => s + d.alcohol_g, 0)
     const n = daysWithData.length
     return {
       avgCal: Math.round(totalCal / n),
       avgFat: Math.round(totalFat / n),
       avgCarbs: Math.round(totalCarbs / n),
       avgProtein: Math.round(totalProtein / n),
+      avgAlcohol: Math.round((totalAlcohol / n) * 10) / 10,
     }
   }, [daysWithData])
 
   const grain = GRAIN[range]
 
   const macroChartData = useMemo(() => {
-    const buckets = new Map<string, { fat: number; carbs: number; protein: number; n: number }>()
+    const buckets = new Map<string, { fat: number; carbs: number; protein: number; alcohol: number; n: number }>()
     for (const d of summaries) {
       const key = bucketStart(d.date, grain)
-      const b = buckets.get(key) ?? { fat: 0, carbs: 0, protein: 0, n: 0 }
+      const b = buckets.get(key) ?? { fat: 0, carbs: 0, protein: 0, alcohol: 0, n: 0 }
       // Grouped buckets average only the days that have entries, so empty days don't drag the average down.
       if (grain === "day" || d.entry_count > 0) {
         b.fat += d.fat_g
         b.carbs += d.carbs_g
         b.protein += d.protein_g
+        b.alcohol += d.alcohol_g
         b.n += 1
       }
       buckets.set(key, b)
@@ -141,9 +146,12 @@ export default function FuelUpStatsPage() {
         fat_cal: Math.round((b.fat * 9) / n),
         carbs_cal: Math.round((b.carbs * 4) / n),
         protein_cal: Math.round((b.protein * 4) / n),
+        alcohol_cal: Math.round((b.alcohol * ALCOHOL_CAL_PER_G) / n),
       }
     })
   }, [summaries, grain])
+
+  const hasAlcohol = useMemo(() => macroChartData.some(d => d.alcohol_cal > 0), [macroChartData])
 
   const calorieTrend = useMemo(() => {
     if (daysWithData.length < 3) return null
@@ -174,14 +182,6 @@ export default function FuelUpStatsPage() {
       weight_lbs: Math.round((b.sum / b.n) * 10) / 10,
     }))
   }, [weights, grain])
-
-  const weightTrend = useMemo(() => {
-    if (weights.length < 2) return null
-    const first = weights[0].weight_lbs
-    const last = weights[weights.length - 1].weight_lbs
-    const diff = last - first
-    return { diff: Math.round(diff * 10) / 10 }
-  }, [weights])
 
   const tickInterval = { "7d": 0, "14d": 1, "30d": 3, "90d": 6, "180d": 3, "365d": 0 }[range]
 
@@ -240,18 +240,12 @@ export default function FuelUpStatsPage() {
             <StatCard label="Avg Fat" value={`${stats.avgFat}g`} sub="per day" />
             <StatCard label="Avg Carbs" value={`${stats.avgCarbs}g`} sub="per day" />
             <StatCard label="Avg Protein" value={`${stats.avgProtein}g`} sub="per day" />
+            <StatCard label="Avg Alcohol" value={`${stats.avgAlcohol}g`} sub="per day" />
             {weights.length > 0 && (
               <StatCard
                 label="Avg Weight"
                 value={`${Math.round((weights.reduce((s, w) => s + w.weight_lbs, 0) / weights.length) * 10) / 10}`}
                 sub="lbs"
-              />
-            )}
-            {weightTrend && (
-              <StatCard
-                label="Weight Change"
-                value={`${weightTrend.diff > 0 ? "+" : ""}${weightTrend.diff} lbs`}
-                sub="over period"
               />
             )}
           </div>
@@ -278,11 +272,14 @@ export default function FuelUpStatsPage() {
                       if (!active || !payload?.length) return null
                       const data = payload[0]?.payload
                       if (!data) return null
-                      const total = Math.round(data.fat_cal + data.carbs_cal + data.protein_cal)
+                      const total = Math.round(data.fat_cal + data.carbs_cal + data.protein_cal + data.alcohol_cal)
                       const items = [
                         { label: "Fats", value: data.fat_cal, color: "hsl(35, 90%, 55%)" },
                         { label: "Carbs", value: data.carbs_cal, color: "hsl(210, 80%, 55%)" },
                         { label: "Protein", value: data.protein_cal, color: "hsl(145, 60%, 45%)" },
+                        ...(hasAlcohol
+                          ? [{ label: "Alcohol", value: data.alcohol_cal, color: "hsl(280, 55%, 60%)" }]
+                          : []),
                       ]
                       return (
                         <div className="rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
@@ -306,7 +303,22 @@ export default function FuelUpStatsPage() {
                   />
                   <Bar dataKey="fat_cal" stackId="macro" fill="var(--color-fat_cal)" radius={[0, 0, 0, 0]} legendType="none" />
                   <Bar dataKey="carbs_cal" stackId="macro" fill="var(--color-carbs_cal)" radius={[0, 0, 0, 0]} legendType="none" />
-                  <Bar dataKey="protein_cal" stackId="macro" fill="var(--color-protein_cal)" radius={[3, 3, 0, 0]} legendType="none" />
+                  <Bar
+                    dataKey="protein_cal"
+                    stackId="macro"
+                    fill="var(--color-protein_cal)"
+                    radius={hasAlcohol ? [0, 0, 0, 0] : [3, 3, 0, 0]}
+                    legendType="none"
+                  />
+                  {hasAlcohol && (
+                    <Bar
+                      dataKey="alcohol_cal"
+                      stackId="macro"
+                      fill="var(--color-alcohol_cal)"
+                      radius={[3, 3, 0, 0]}
+                      legendType="none"
+                    />
+                  )}
                 </BarChart>
               </ChartContainer>
               <div className="flex items-center justify-center gap-4 pt-3 text-xs">
@@ -314,6 +326,7 @@ export default function FuelUpStatsPage() {
                   { label: "Fats", color: "hsl(35, 90%, 55%)" },
                   { label: "Carbs", color: "hsl(210, 80%, 55%)" },
                   { label: "Protein", color: "hsl(145, 60%, 45%)" },
+                  ...(hasAlcohol ? [{ label: "Alcohol", color: "hsl(280, 55%, 60%)" }] : []),
                 ].map(item => (
                   <div key={item.label} className="flex items-center gap-1.5">
                     <div className="h-2 w-2 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />

@@ -141,8 +141,8 @@ function SidebarNavContent() {
   )
 
   return (
-    <SidebarContent>
-      <SidebarGroup>
+    <SidebarContent className="group-data-[collapsible=icon]:gap-0">
+      <SidebarGroup className="group-data-[collapsible=icon]:pb-0">
         <SidebarGroupContent>
           <SidebarMenu>
             {navItems.filter(({ adminOnly }) => !adminOnly || isAdmin).map(item => renderItem(item))}
@@ -150,8 +150,8 @@ function SidebarNavContent() {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      <SidebarGroup>
-        <SidebarGroupLabel>Archived Features</SidebarGroupLabel>
+      <SidebarGroup className="group-data-[collapsible=icon]:pt-1">
+        <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">Archived Features</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>{archivedNavItems.map(item => renderItem(item))}</SidebarMenu>
         </SidebarGroupContent>
@@ -221,7 +221,7 @@ function SidebarFooterControls({
                 <p>Change theme</p>
               </TooltipContent>
             </Tooltip>
-            <ColorToggle variant="ghost" size="icon" className="size-9" />
+            <ColorToggle variant="ghost" size="icon" className="size-9" tooltipSide={tooltipSide} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <SidebarTrigger className="size-9" />
