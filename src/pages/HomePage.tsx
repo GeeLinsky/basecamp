@@ -3,27 +3,7 @@ import { Helmet } from "react-helmet-async"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  MapPin,
-  Mail,
-  Github,
-  Linkedin,
-  Building2,
-  GraduationCap,
-  TreePine,
-  Mountain,
-  Download,
-  LogOut,
-  Loader2,
-  User,
-  Flame,
-  Timer,
-  Moon,
-  Blocks,
-  Settings,
-  Users,
-} from "lucide-react"
+import { LogOut, Loader2, User, Flame, Timer, Moon, Blocks, Settings, Users } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
@@ -32,189 +12,47 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Link } from "react-router-dom"
 import { useAdmin } from "@/hooks/use-admin"
-import clsx from "clsx"
-import { linkClassName } from "@/lib/utils"
 import ThemeToggle from "@/components/theme/ThemeToggle"
 import ColorToggle from "@/components/color/ColorToggle"
-import { isDesktop } from "react-device-detect"
 import { useAuth } from "@/context/AuthContext"
 import { UserAvatar } from "@/components/UserAvatar"
-import headshot from "@/assets/images/garrett-headshot.jpeg"
 import { useUserDisplay } from "@/hooks/use-user-display"
 import { createClient } from "@/lib/supabase/client"
 import { toast } from "sonner"
+import ProfileDesign from "@/pages/home/ProfileDesign"
 
 const supabase = createClient()
 
-export default function DigitalCard() {
+export default function HomePage() {
   return (
-    <main className={clsx("flex items-center justify-center p-4", { "min-h-screen": isDesktop })}>
+    <>
       <Helmet>
-        <title>GeeLinsky</title>
-        <meta name="description" content="Garrett Polinsky's personal website and digital card." />
+        <title>Garrett Polinsky</title>
+        <meta name="description" content="Senior Software Engineer at Lattice." />
       </Helmet>
-      <Card className="w-full max-w-md overflow-hidden shadow-lg relative pb-0">
-        {/* Action Buttons in Top Left */}
-        <div className="absolute top-4 left-4 flex gap-2 z-10">
-          <AuthPopover />
-        </div>
+      <ProfileDesign auth={<AuthPopover />} theme={<ThemeControls />} />
+    </>
+  )
+}
 
-        {/* Theme Buttons in Top Right */}
-        <div className="absolute top-4 right-4 flex gap-2 z-10">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <ThemeToggle triggerVariant="outline" triggerClassName="h-8 w-8" />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Change Theme</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <ColorToggle variant="outline" size="icon" className="h-8 w-8" />
-        </div>
-
-        <CardContent className="p-6">
-          {/* Centered Avatar */}
-          <div className="flex justify-center mb-6">
-            <img
-              src={headshot}
-              alt="Garrett Polinsky"
-              width={120}
-              height={120}
-              className="rounded-full border-4 border-background shadow-md"
-            />
-          </div>
-
-          {/* Personal Information */}
-          <div className="text-center mb-6">
-            <h1 className="text-2xl font-bold">Garrett Polinsky</h1>
-            <h2 className="text-lg text-muted-foreground">Senior Software Engineer</h2>
-          </div>
-
-          {/* Simplified List */}
-          <div className="space-y-4 mb-6">
-            {/* Employer */}
-            <div className="flex items-center">
-              <Building2 className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-              <a
-                href="https://latticepay.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={clsx("text-sm", linkClassName)}
-              >
-                Lattice
-              </a>
+function ThemeControls() {
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div>
+              <ThemeToggle triggerVariant="outline" triggerClassName="h-8 w-8" />
             </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Change Theme</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
 
-            {/* Location */}
-            <div className="flex items-center">
-              <MapPin className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-              <span className="text-sm">Salt Lake City, Utah</span>
-            </div>
-
-            {/* School */}
-            <div className="flex items-center">
-              <GraduationCap className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-              <span className="text-sm">Texas State University</span>
-            </div>
-
-            {/* Email */}
-            <div className="flex items-center">
-              <Mail className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-              <a href="mailto:garrett@geelinsky.com" className={clsx("text-sm", linkClassName)}>
-                garrett@geelinsky.com
-              </a>
-            </div>
-          </div>
-
-          {/* Client Projects Section */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold mb-3 text-center">Client Projects</h3>
-            <div className="space-y-4">
-              <div className="flex items-center">
-                <Mountain className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-                <a
-                  href="https://wasatchfitz.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={clsx("text-sm", linkClassName)}
-                >
-                  wasatchfitz.com
-                </a>
-              </div>
-              <div className="flex items-center">
-                <TreePine className="h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
-                <a
-                  href="https://boltscape.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={clsx("text-sm", linkClassName)}
-                >
-                  boltscape.com
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* PDF Resume */}
-          <div className="flex justify-center">
-            <Button variant="outline" size="sm" asChild>
-              <a href="/files/Garrett%20Polinsky's%20Resume.pdf" target="_blank" rel="noopener noreferrer">
-                <Download className="h-4 w-4" />
-                PDF Resume
-              </a>
-            </Button>
-          </div>
-
-          {/* Social Icons at Bottom */}
-          <div className="pt-6">
-            <div className="flex justify-center space-x-6">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <a
-                      href="https://www.linkedin.com/in/garrett-polinsky"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <Linkedin className="h-5 w-5" />
-                      <span className="sr-only">LinkedIn</span>
-                    </a>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>LinkedIn</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <a
-                      href="https://github.com/GeeLinsky"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <Github className="h-5 w-5" />
-                      <span className="sr-only">GitHub</span>
-                    </a>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>GitHub</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </main>
+      <ColorToggle variant="outline" size="icon" className="h-8 w-8" />
+    </>
   )
 }
 
