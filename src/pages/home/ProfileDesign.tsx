@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import headshot from "@/assets/images/garrett-headshot.jpeg"
 import { profile } from "./profile"
-import { formatDuration, formatMonth, formatPeriod, formatRange, monthsBetween, totalMonths } from "./dates"
+import { formatDuration, formatMonth, formatPeriod, monthsBetween, totalMonths } from "./dates"
 import type { HomeSlots } from "./types"
 
 /** LinkedIn-style profile: banner, overlapping avatar, headline, then a card per section. */
@@ -154,11 +154,10 @@ export default function ProfileDesign({ auth, theme }: HomeSlots) {
 type ExperienceGroupData = (typeof profile.experience)[number]
 
 /**
- * One company: logo, name and total time there on top, then its roles. A role shows its own length only when there are several.
+ * One company: logo, name and total time there on top, then its roles, each with its dates and how long it lasted.
  * The logo and the timeline share a 3rem column, so the dots and line are centered under the logo by construction.
  */
 function ExperienceGroup({ group }: { group: ExperienceGroupData }) {
-  const multiple = group.roles.length > 1
   const earliest = group.roles[group.roles.length - 1]
   const latest = group.roles[0]
 
@@ -191,9 +190,7 @@ function ExperienceGroup({ group }: { group: ExperienceGroupData }) {
           </div>
           <div>
             <p className="font-medium">{role.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {multiple ? formatPeriod(role.start, role.end) : formatRange(role.start, role.end)}
-            </p>
+            <p className="text-xs text-muted-foreground">{formatPeriod(role.start, role.end)}</p>
           </div>
         </Fragment>
       ))}
