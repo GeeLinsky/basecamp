@@ -13,6 +13,16 @@ export function monthsBetween(start: string, end: string | null) {
   return monthIndex(end ?? currentMonth()) - monthIndex(start) + 1
 }
 
+/** Months covered by any of the ranges. Months where roles overlap, like a job change, are counted once. */
+export function totalMonths(ranges: { start: string; end: string | null }[]) {
+  const covered = new Set<number>()
+  for (const { start, end } of ranges) {
+    const last = monthIndex(end ?? currentMonth())
+    for (let m = monthIndex(start); m <= last; m++) covered.add(m)
+  }
+  return covered.size
+}
+
 export function formatMonth(ym: string) {
   const [y, m] = ym.split("-").map(Number)
   return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" })

@@ -1,11 +1,11 @@
 import { Fragment } from "react"
 import { ArrowUpRight, Download, Mail, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import headshot from "@/assets/images/garrett-headshot.jpeg"
 import { profile } from "./profile"
-import { formatDuration, formatMonth, formatPeriod, formatRange, monthsBetween } from "./dates"
+import { formatDuration, formatMonth, formatPeriod, formatRange, monthsBetween, totalMonths } from "./dates"
 import type { HomeSlots } from "./types"
 
 /** LinkedIn-style profile: banner, overlapping avatar, headline, then a card per section. */
@@ -84,6 +84,9 @@ export default function ProfileDesign({ auth, theme }: HomeSlots) {
         <Card className="gap-4">
           <CardHeader>
             <CardTitle>Experience</CardTitle>
+            <CardDescription>
+              {formatDuration(totalMonths(profile.experience.flatMap(group => group.roles)))} total
+            </CardDescription>
           </CardHeader>
           <CardContent className="divide-y">
             {profile.experience.map(group => (
@@ -98,13 +101,7 @@ export default function ProfileDesign({ auth, theme }: HomeSlots) {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-4">
-              <img
-                src={profile.education.logo}
-                alt=""
-                width={48}
-                height={48}
-                className="size-12 shrink-0 rounded-lg object-cover"
-              />
+              <LogoLink href={profile.education.url} logo={profile.education.logo} />
               <div>
                 <a
                   href={profile.education.url}
@@ -167,7 +164,7 @@ function ExperienceGroup({ group }: { group: ExperienceGroupData }) {
 
   return (
     <div className="grid grid-cols-[3rem_1fr] gap-x-4 gap-y-4 py-4 first:pt-0 last:pb-0">
-      <img src={group.logo} alt="" width={48} height={48} className="size-12 rounded-lg object-cover" />
+      <LogoLink href={group.url} logo={group.logo} />
       <div className="self-center">
         {group.url ? (
           <a
@@ -201,5 +198,26 @@ function ExperienceGroup({ group }: { group: ExperienceGroupData }) {
         </Fragment>
       ))}
     </div>
+  )
+}
+
+/**
+ * A 48px logo that opens the same page as the name next to it. The name is already a link, so the logo link is
+ * hidden from the keyboard and screen readers to avoid a duplicate tab stop.
+ */
+function LogoLink({ href, logo }: { href: string | null; logo: string }) {
+  const image = <img src={logo} alt="" width={48} height={48} className="size-12 rounded-lg object-cover" />
+  if (!href) return image
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={-1}
+      aria-hidden="true"
+      className="block shrink-0 transition-opacity hover:opacity-80"
+    >
+      {image}
+    </a>
   )
 }
