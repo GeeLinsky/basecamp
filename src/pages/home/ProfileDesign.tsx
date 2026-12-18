@@ -283,15 +283,6 @@ function ExperienceGroup({ group }: { group: ExperienceGroupData }) {
             <li key={role.title} className="rounded-[var(--radius)] border bg-card/70 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{role.title}</p>
-                {role.end === null && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
-                    <span className="relative flex size-2">
-                      <span className="absolute inline-flex size-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-                      <span className="relative inline-flex size-2 rounded-full bg-primary" />
-                    </span>
-                    Now
-                  </span>
-                )}
               </div>
               <p className="text-sm text-foreground/70">{formatPeriod(role.start, role.end)}</p>
             </li>
