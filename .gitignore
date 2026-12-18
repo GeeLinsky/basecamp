@@ -6,3 +6,7 @@ dist
 # Garmin export output
 scripts/garmin/*.csv
 scripts/garmin/.venv/
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -5,6 +5,8 @@ import openLendingLogo from "@/assets/images/companies/open-lending.webp"
 import texasStateLogo from "@/assets/images/schools/texas-state.webp"
 import wasatchFitzLogo from "@/assets/images/projects/wasatchfitz.webp"
 import boltscapeLogo from "@/assets/images/projects/boltscape.webp"
+import wasatchFitzPreview from "@/assets/images/projects/wasatchfitz-preview.webp"
+import boltscapePreview from "@/assets/images/projects/boltscape-preview.webp"
 
 export const profile = {
   name: "Garrett Polinsky",
@@ -45,8 +47,13 @@ export const profile = {
     },
   ],
   projects: [
-    { name: "Wasatch Custom Fitz", url: "https://wasatchfitz.com", logo: wasatchFitzLogo },
-    { name: "Branch Out Landscape & Trees", url: "https://boltscape.com", logo: boltscapeLogo },
+    { name: "Wasatch Custom Fitz", url: "https://wasatchfitz.com", logo: wasatchFitzLogo, preview: wasatchFitzPreview },
+    {
+      name: "Branch Out Landscape & Trees",
+      url: "https://boltscape.com",
+      logo: boltscapeLogo,
+      preview: boltscapePreview,
+    },
   ],
   socials: [
     { name: "LinkedIn", url: "https://www.linkedin.com/in/garrett-polinsky", icon: Linkedin },

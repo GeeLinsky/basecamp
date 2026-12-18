@@ -16,7 +16,7 @@ import {
   Loader2,
 } from "lucide-react"
 import { format } from "date-fns"
-import { useState } from "react"
+import { useState, type SVGProps } from "react"
 
 // Import all shadcn components
 import { Button } from "@/components/ui/button"
@@ -187,7 +187,7 @@ import { NativeSelect, NativeSelectOption, NativeSelectOptGroup } from "@/compon
 import { toast } from "sonner"
 import headshot from "@/assets/images/garrett-headshot.jpeg"
 
-function Users(props: any) {
+function Users(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}
@@ -209,7 +209,7 @@ function Users(props: any) {
   )
 }
 
-function UserPlus(props: any) {
+function UserPlus(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}

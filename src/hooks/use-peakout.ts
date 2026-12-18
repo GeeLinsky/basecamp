@@ -75,12 +75,14 @@ const PAGE_SIZE = 1000
 
 // Feet per calendar month (last 12 months, zero-filled) and per calendar year (first logged year through now).
 export function usePeakoutHistory(userId: string | undefined) {
-  const today = new Date()
-  const todayStr = formatLocalDate(today)
+  const todayStr = formatLocalDate(new Date())
 
   return useQuery({
     queryKey: peakoutKeys.history(userId ?? "", todayStr),
     queryFn: async () => {
+      // Everything the query uses comes from todayStr, which is part of the cache key
+      const [todayYear, todayMonth, todayDay] = todayStr.split("-").map(Number)
+      const today = new Date(todayYear, todayMonth - 1, todayDay)
       const rows: { session_date: string; feet: number }[] = []
       for (let from = 0; ; from += PAGE_SIZE) {
         const { data, error } = await supabase
@@ -124,14 +126,13 @@ export function usePeakoutHistory(userId: string | undefined) {
 
 // Month-to-date and year-to-date feet; independent of the chart range, which may not reach back that far.
 export function usePeakoutPeriodTotals(userId: string | undefined) {
-  const today = new Date()
-  const todayStr = formatLocalDate(today)
-  const monthStart = formatLocalDate(new Date(today.getFullYear(), today.getMonth(), 1))
-  const yearStart = formatLocalDate(new Date(today.getFullYear(), 0, 1))
+  const todayStr = formatLocalDate(new Date())
 
   return useQuery({
     queryKey: peakoutKeys.totals(userId ?? "", todayStr),
     queryFn: async () => {
+      const monthStart = `${todayStr.slice(0, 7)}-01`
+      const yearStart = `${todayStr.slice(0, 4)}-01-01`
       const { data, error } = await supabase
         .from("peakout_sessions")
         .select("session_date, feet")

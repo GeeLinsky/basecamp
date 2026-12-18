@@ -1,23 +1,34 @@
-import { useEffect } from "react"
+import { Suspense, lazy, useEffect } from "react"
+import { Loader2 } from "lucide-react"
 import { Routes, Route, useLocation, Navigate } from "react-router-dom"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import HomePage from "./pages/HomePage"
 import PageNotFoundPage from "./pages/PageNotFoundPage"
 import { useConfigContext } from "./context/ConfigContext"
-import ComponentsShowcasePage from "./pages/dashboard/ComponentShowcasePage"
 import { Toaster } from "sonner"
-import DashboardLayout from "./layout/DashboardLayout"
-import SettingsPage from "./pages/dashboard/SettingsPage"
-import FuelUpPage from "./pages/dashboard/FuelUpPage"
-import FuelUpStatsPage from "./pages/dashboard/FuelUpStatsPage"
-import TimesUpPage from "./pages/dashboard/TimesUpPage"
-import ZoneOutPage from "./pages/dashboard/ZoneOutPage"
-import LightsOutPage from "./pages/dashboard/LightsOutPage"
-import PeakOutPage from "./pages/dashboard/PeakOutPage"
-import SteepUpPage from "./pages/dashboard/SteepUpPage"
-import UsersPage from "./pages/dashboard/UsersPage"
-import AuthCallbackPage from "./pages/AuthCallbackPage"
 import { IS_DEV } from "@/utils/env"
+
+// The dashboard apps load only when someone opens them, so the front page does not download their code
+const ComponentsShowcasePage = lazy(() => import("./pages/dashboard/ComponentShowcasePage"))
+const DashboardLayout = lazy(() => import("./layout/DashboardLayout"))
+const SettingsPage = lazy(() => import("./pages/dashboard/SettingsPage"))
+const FuelUpPage = lazy(() => import("./pages/dashboard/FuelUpPage"))
+const FuelUpStatsPage = lazy(() => import("./pages/dashboard/FuelUpStatsPage"))
+const TimesUpPage = lazy(() => import("./pages/dashboard/TimesUpPage"))
+const ZoneOutPage = lazy(() => import("./pages/dashboard/ZoneOutPage"))
+const LightsOutPage = lazy(() => import("./pages/dashboard/LightsOutPage"))
+const PeakOutPage = lazy(() => import("./pages/dashboard/PeakOutPage"))
+const SteepUpPage = lazy(() => import("./pages/dashboard/SteepUpPage"))
+const UsersPage = lazy(() => import("./pages/dashboard/UsersPage"))
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"))
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-svh items-center justify-center" role="status" aria-label="Loading">
+      <Loader2 className="size-6 animate-spin text-muted-foreground" />
+    </div>
+  )
+}
 
 const App = () => {
   const { isDark, colorMode, theme, devtoolsEnabled } = useConfigContext()
@@ -48,28 +59,30 @@ const App = () => {
 
   return (
     <>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route path="fuelup" element={<FuelUpPage />} />
-          <Route path="fuelup/stats" element={<FuelUpStatsPage />} />
-          <Route path="timesup" element={<TimesUpPage />} />
-          <Route path="zoneout" element={<ZoneOutPage />} />
-          <Route path="lightsout" element={<LightsOutPage />} />
-          <Route path="peakout" element={<PeakOutPage />} />
-          <Route path="steepup" element={<SteepUpPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="users" element={<UsersPage />} />
-          <Route path="component-showcase" element={<ComponentsShowcasePage />} />
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route path="fuelup" element={<FuelUpPage />} />
+            <Route path="fuelup/stats" element={<FuelUpStatsPage />} />
+            <Route path="timesup" element={<TimesUpPage />} />
+            <Route path="zoneout" element={<ZoneOutPage />} />
+            <Route path="lightsout" element={<LightsOutPage />} />
+            <Route path="peakout" element={<PeakOutPage />} />
+            <Route path="steepup" element={<SteepUpPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="component-showcase" element={<ComponentsShowcasePage />} />
 
-          <Route index element={<Navigate to="/404" replace />} />
-        </Route>
+            <Route index element={<Navigate to="/404" replace />} />
+          </Route>
 
-        <Route path="/404" element={<PageNotFoundPage />} />
-        <Route path="*" element={<Navigate to="/404" replace />} />
-      </Routes>
+          <Route path="/404" element={<PageNotFoundPage />} />
+          <Route path="*" element={<Navigate to="/404" replace />} />
+        </Routes>
+      </Suspense>
 
       <Toaster richColors theme={isDark ? "dark" : "light"} />
 

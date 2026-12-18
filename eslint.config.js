@@ -25,4 +25,10 @@ export default tseslint.config(
       ...pluginQuery.configs["flat/recommended"][0].rules,
     },
   },
+  // shadcn/ui files export variant helpers next to components, and the context files export their hook next to
+  // the provider. That is intentional, so the dev-only fast-refresh rule is off for them.
+  {
+    files: ["src/components/ui/**", "src/context/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
 )
