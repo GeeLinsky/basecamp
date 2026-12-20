@@ -5,8 +5,10 @@ import openLendingLogo from "@/assets/images/companies/open-lending.webp"
 import texasStateLogo from "@/assets/images/schools/texas-state.webp"
 import wasatchFitzLogo from "@/assets/images/projects/wasatchfitz.webp"
 import boltscapeLogo from "@/assets/images/projects/boltscape.webp"
-import wasatchFitzPreview from "@/assets/images/projects/wasatchfitz-preview.webp"
-import boltscapePreview from "@/assets/images/projects/boltscape-preview.webp"
+import wasatchFitzPreviewLight from "@/assets/images/projects/wasatchfitz-preview-light.webp"
+import wasatchFitzPreviewDark from "@/assets/images/projects/wasatchfitz-preview-dark.webp"
+import boltscapePreviewLight from "@/assets/images/projects/boltscape-preview-light.webp"
+import boltscapePreviewDark from "@/assets/images/projects/boltscape-preview-dark.webp"
 
 export const profile = {
   name: "Garrett Polinsky",
@@ -47,12 +49,17 @@ export const profile = {
     },
   ],
   projects: [
-    { name: "Wasatch Custom Fitz", url: "https://wasatchfitz.com", logo: wasatchFitzLogo, preview: wasatchFitzPreview },
+    {
+      name: "Wasatch Custom Fitz",
+      url: "https://wasatchfitz.com",
+      logo: wasatchFitzLogo,
+      preview: { light: wasatchFitzPreviewLight, dark: wasatchFitzPreviewDark },
+    },
     {
       name: "Branch Out Landscape & Trees",
       url: "https://boltscape.com",
       logo: boltscapeLogo,
-      preview: boltscapePreview,
+      preview: { light: boltscapePreviewLight, dark: boltscapePreviewDark },
     },
   ],
   socials: [

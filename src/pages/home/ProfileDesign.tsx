@@ -32,7 +32,6 @@ export default function ProfileDesign({ auth, theme }: HomeSlots) {
           {auth}
           <div className="flex gap-2">{theme}</div>
         </div>
-
         {/* Introduction */}
         <section className="grid items-center gap-12 pt-6 pb-16 md:grid-cols-[1.3fr_1fr] md:pt-16 md:pb-24">
           <div>
@@ -297,6 +296,7 @@ type ProjectData = (typeof profile.projects)[number]
 
 /** A client site shown inside a little browser window, with a live screenshot. */
 function ProjectCard({ project }: { project: ProjectData }) {
+  const { isDark } = useConfigContext()
   const host = new URL(project.url).host
   return (
     <a
@@ -306,22 +306,29 @@ function ProjectCard({ project }: { project: ProjectData }) {
       className={`group block overflow-hidden border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl ${CARD_RADIUS}`}
     >
       <div className="flex items-center gap-1.5 border-b bg-muted/60 px-4 py-2.5">
-        <span className="size-2.5 rounded-full bg-muted-foreground/30" />
-        <span className="size-2.5 rounded-full bg-muted-foreground/30" />
-        <span className="size-2.5 rounded-full bg-muted-foreground/30" />
+        <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+        <span className="size-2.5 rounded-full bg-[#febc2e]" />
+        <span className="size-2.5 rounded-full bg-[#28c840]" />
         <span className="ml-3 flex-1 truncate rounded-md bg-background px-3 py-1 text-xs text-foreground/70">
           {host}
         </span>
       </div>
-      <div className="overflow-hidden bg-muted">
-        <img
-          src={project.preview}
-          alt={`Screenshot of ${project.name}`}
-          width={1200}
-          height={750}
-          loading="lazy"
-          className="aspect-[16/10] w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
-        />
+      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+        {/* Both screenshots are stacked, and the one matching the site's light or dark mode fades in */}
+        {(["light", "dark"] as const).map(mode => (
+          <img
+            key={mode}
+            src={project.preview[mode]}
+            alt={isDark === (mode === "dark") ? `Screenshot of ${project.name}` : ""}
+            aria-hidden={isDark !== (mode === "dark")}
+            width={1200}
+            height={750}
+            loading="lazy"
+            className={`absolute inset-0 size-full object-cover object-top transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
+              isDark === (mode === "dark") ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
       </div>
       <div className="flex items-center gap-4 p-5">
         <img
