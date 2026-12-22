@@ -1,4 +1,4 @@
-# Basecamp
+# geelinsky.com
 
 Personal website and dashboard for [geelinsky.com](https://geelinsky.com), built with React, Vite, TypeScript, Tailwind CSS, shadcn/ui, and Supabase.
 
